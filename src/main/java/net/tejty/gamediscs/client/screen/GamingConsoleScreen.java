@@ -4,6 +4,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
@@ -15,6 +16,7 @@ import net.tejty.gamediscs.games.controls.Button;
 import net.tejty.gamediscs.games.util.Game;
 import net.tejty.gamediscs.item.custom.GameDiscItem;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.IdentityHashMap;
@@ -66,11 +68,26 @@ public class GamingConsoleScreen extends Screen {
     // Game, the player is currently playing (if there is only Game, and not its child, it means there is no game selected, and game selection screen is shown)
     private Game game = new Game();
 
-    public GamingConsoleScreen(Component title) {
-        super(title);
+    @Nullable
+    private final BlockPos arcadeMachinePos;
 
-        // Scans for games in player's inventory
-        availableGames = scanForGames();
+    public GamingConsoleScreen(Component title) {
+        this(title, null, null);
+    }
+
+    public GamingConsoleScreen(Component title, @Nullable BlockPos arcadeMachinePos, @Nullable GameDiscItem cartridge) {
+        super(title);
+        this.arcadeMachinePos = arcadeMachinePos;
+
+        if (arcadeMachinePos != null && cartridge != null) {
+            Game arcadeGame = ClientUtils.newGameFor(cartridge);
+            arcadeGame.setArcadeMachine(arcadeMachinePos);
+            arcadeGame.prepare();
+            game = arcadeGame;
+        } else {
+            // Scans for games in player's inventory
+            availableGames = scanForGames();
+        }
     }
 
     @Override
@@ -215,8 +232,12 @@ public class GamingConsoleScreen extends Screen {
 
         // If the game is not empty, tries to quit or reset the game if the corresponding key was pressed
         if (!game.isEmpty()) {
-            // If the key was Q, returns to game selection (sets game to empty Game)
+            // If the key was Q, closes the direct arcade game, or returns to game selection
             if (key == 81) {
+                if (arcadeMachinePos != null) {
+                    this.minecraft.setScreen(null);
+                    return true;
+                }
                 game = new Game();
                 flag = true;
                 game.soundPlayer.playConfirm();

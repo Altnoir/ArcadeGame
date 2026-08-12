@@ -3,11 +3,13 @@ package net.tejty.gamediscs.item;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Rarity;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.tejty.gamediscs.GameDiscsMod;
+import net.tejty.gamediscs.block.BlockRegistry;
 import net.tejty.gamediscs.item.custom.GameDiscItem;
 import net.tejty.gamediscs.item.custom.GamingConsoleItem;
 
@@ -41,6 +43,9 @@ public class ItemRegistry {
             () -> new Item(new Item.Properties()));
     public static final DeferredItem<Item> CONTROL_PAD = ITEMS.register("control_pad",
             () -> new Item(new Item.Properties()));
+
+    public static final DeferredItem<BlockItem> LIGHT_ARCADE = ITEMS.register("light_arcade",
+            () -> new BlockItem(BlockRegistry.LIGHT_ARCADE.get(), new Item.Properties()));
 
     public static void register(IEventBus eventBus) {
         ITEMS.register(eventBus);

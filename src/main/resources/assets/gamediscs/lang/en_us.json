@@ -17,6 +17,8 @@
   "item.gamediscs.battery": "Battery",
   "item.gamediscs.display": "Display",
   "item.gamediscs.control_pad": "Control Pad",
+  "block.gamediscs.light_arcade": "Arcade Machine",
+  "message.gamediscs.light_arcade.no_cartridge": "No cartridge",
   "item.gamediscs.game_disc_flappy_bird": "Game Disc",
   "item.gamediscs.game_disc_slime": "Game Disc",
   "item.gamediscs.game_disc_blocktris": "Game Disc",

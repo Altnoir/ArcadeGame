@@ -4,6 +4,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
@@ -12,6 +13,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec2;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.tejty.gamediscs.GameDiscsMod;
+import net.tejty.gamediscs.client.ClientUtils;
 import net.tejty.gamediscs.games.audio.SoundPlayer;
 import net.tejty.gamediscs.games.controls.Button;
 import net.tejty.gamediscs.games.controls.Controls;
@@ -19,6 +21,7 @@ import net.tejty.gamediscs.games.graphics.ParticleColor;
 import net.tejty.gamediscs.games.graphics.Renderer;
 import net.tejty.gamediscs.item.ItemRegistry;
 import net.tejty.gamediscs.item.custom.GamingConsoleItem;
+import net.tejty.gamediscs.networking.packet.LightArcadeBlockUpdatePacket;
 import net.tejty.gamediscs.networking.packet.SetBestScorePacket;
 import net.tejty.gamediscs.sounds.SoundRegistry;
 
@@ -27,6 +30,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Random;
 import java.util.function.Supplier;
+import org.jetbrains.annotations.Nullable;
 
 public class Game {
     // Current stage of the game
@@ -35,6 +39,11 @@ public class Game {
     public Controls controls = new Controls(this);
     // Sound player
     public SoundPlayer soundPlayer = new SoundPlayer();
+    // Arcade machine this game is running on, if launched from a Light Arcade block
+    @Nullable
+    private BlockPos arcadeMachinePos;
+    // Last score value sent to the arcade block entity while the game is still running
+    private int lastSentArcadeScore;
     // Dimensions of the game area
     public static final int WIDTH = 140;
     public static final int HEIGHT = 100;
@@ -64,7 +73,25 @@ public class Game {
     public void prepare() {
         score = 0;
         lives = maxLives();
+        lastSentArcadeScore = -1;
         respawn();
+    }
+
+    public void setArcadeMachine(BlockPos pos) {
+        this.arcadeMachinePos = pos;
+    }
+
+    public boolean isArcadeGame() {
+        return arcadeMachinePos != null;
+    }
+
+    @Nullable
+    public BlockPos getArcadeMachinePos() {
+        return arcadeMachinePos;
+    }
+
+    private String getGameName() {
+        return this.getClass().getName().substring(this.getClass().getPackageName().length() + 1);
     }
 
     /**
@@ -74,6 +101,7 @@ public class Game {
     public void start() {
         stage = GameStage.PLAYING;
         ticks = 1;
+        sendArcadeScoreUpdate(false);
     }
 
     /**
@@ -81,9 +109,18 @@ public class Game {
      */
     
     public void die() {
-        if (getConsole().getItem() instanceof GamingConsoleItem) {
+        String gameName = getGameName();
+        if (isArcadeGame()) {
+            int bestScore = ClientUtils.getArcadeBestScore(arcadeMachinePos, gameName);
+            sendArcadeScoreUpdate(true);
+            if (bestScore < score) {
+                soundPlayer.playNewBest();
+                spawnConfetti();
+            } else {
+                soundPlayer.playGameOver();
+            }
+        } else if (getConsole().getItem() instanceof GamingConsoleItem) {
             // Tries to set the best score
-            String gameName = this.getClass().getName().substring(this.getClass().getPackageName().length() + 1);
             if (GamingConsoleItem.getBestScore(getConsole(), gameName, Minecraft.getInstance().player) < score) {
                 PacketDistributor.sendToServer(new SetBestScorePacket(gameName, score));
                 soundPlayer.playNewBest();
@@ -118,11 +155,14 @@ public class Game {
      */
     
     public void win() {
+        String gameName = getGameName();
+        if (isArcadeGame()) {
+            sendArcadeScoreUpdate(true);
+        }
         soundPlayer.playNewBest();
         spawnConfetti();
-        if (getConsole().getItem() instanceof GamingConsoleItem) {
+        if (!isArcadeGame() && getConsole().getItem() instanceof GamingConsoleItem) {
             // Tries to set the best score
-            String gameName = this.getClass().getName().substring(this.getClass().getPackageName().length() + 1);
             if (GamingConsoleItem.getBestScore(getConsole(), gameName, Minecraft.getInstance().player) < score) {
                 PacketDistributor.sendToServer(new SetBestScorePacket(gameName, score));
             }
@@ -166,6 +206,9 @@ public class Game {
         if (stage == GameStage.PLAYING && ticks % gameTickDuration() == 0) {
             gameTick();
         }
+        if (isArcadeGame() && stage == GameStage.PLAYING && score != lastSentArcadeScore) {
+            sendArcadeScoreUpdate(false);
+        }
         // Move particles
         int i = 0;
         while (i < particles.size()) {
@@ -179,6 +222,17 @@ public class Game {
         }
         // Counts ticks
         ticks++;
+    }
+
+    private void sendArcadeScoreUpdate(boolean gameEnded) {
+        if (!isArcadeGame()) {
+            return;
+        }
+
+        PacketDistributor.sendToServer(new LightArcadeBlockUpdatePacket(arcadeMachinePos, getGameName(), score, gameEnded));
+        if (!gameEnded) {
+            lastSentArcadeScore = score;
+        }
     }
 
     /**
@@ -303,7 +357,9 @@ public class Game {
                 );
 
                 // Renders best score text
-                int bestScore = GamingConsoleItem.getBestScore(getConsole(), this.getClass().getName().substring(this.getClass().getPackageName().length() + 1), Minecraft.getInstance().player);
+                int bestScore = isArcadeGame()
+                        ? ClientUtils.getArcadeBestScore(arcadeMachinePos, getGameName())
+                        : GamingConsoleItem.getBestScore(getConsole(), getGameName(), Minecraft.getInstance().player);
                 component = Component.translatable(score >= bestScore ? "gui.gamingconsole.new_best_score" : "gui.gamingconsole.best_score").append(": ").append(String.valueOf(bestScore)).withStyle(score >= bestScore ? ChatFormatting.GREEN : ChatFormatting.YELLOW);
                 graphics.drawString(
                         font,

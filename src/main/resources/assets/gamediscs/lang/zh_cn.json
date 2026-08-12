@@ -17,6 +17,8 @@
   "item.gamediscs.battery": "电池",
   "item.gamediscs.display": "屏幕",
   "item.gamediscs.control_pad": "控制器",
+  "block.gamediscs.light_arcade": "街机",
+  "message.gamediscs.light_arcade.no_cartridge": "机器无卡带",
   "item.gamediscs.game_disc_flappy_bird": "游戏光碟",
   "item.gamediscs.game_disc_slime": "游戏光碟",
   "item.gamediscs.game_disc_blocktris": "游戏光碟",

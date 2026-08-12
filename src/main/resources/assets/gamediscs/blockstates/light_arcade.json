@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "half=lower": {
+      "model": "gamediscs:block/arcade_bottom"
+    },
+    "half=upper": {
+      "model": "gamediscs:block/arcade_top"
+    }
+  }
+}

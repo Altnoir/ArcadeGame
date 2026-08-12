@@ -5,6 +5,8 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 import net.tejty.gamediscs.GameDiscsMod;
+import net.tejty.gamediscs.networking.packet.LightArcadeBlockUpdatePacket;
+import net.tejty.gamediscs.networking.packet.LightArcadeSyncPacket;
 import net.tejty.gamediscs.networking.packet.SetBestScorePacket;
 import org.jetbrains.annotations.NotNull;
 
@@ -18,6 +20,16 @@ public class GDMessages {
                 SetBestScorePacket.TYPE,
                 SetBestScorePacket.STREAM_CODEC,
                 SetBestScorePacket::updateBestScore
+        );
+        registrar.playToServer(
+                LightArcadeBlockUpdatePacket.TYPE,
+                LightArcadeBlockUpdatePacket.STREAM_CODEC,
+                LightArcadeBlockUpdatePacket::handle
+        );
+        registrar.playToClient(
+                LightArcadeSyncPacket.TYPE,
+                LightArcadeSyncPacket.STREAM_CODEC,
+                LightArcadeSyncPacket::handle
         );
     }
 }

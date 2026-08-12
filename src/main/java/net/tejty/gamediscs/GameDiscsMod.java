@@ -10,6 +10,8 @@ import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.server.ServerStartingEvent;
+import net.tejty.gamediscs.block.BlockEntityRegistry;
+import net.tejty.gamediscs.block.BlockRegistry;
 import net.tejty.gamediscs.component.DataComponentRegistry;
 import net.tejty.gamediscs.item.ItemRegistry;
 import net.tejty.gamediscs.sounds.SoundRegistry;
@@ -22,6 +24,8 @@ public class GameDiscsMod {
     public static final String MOD_ID = "gamediscs";
     public static final Logger LOGGER = LogUtils.getLogger();
     public GameDiscsMod(IEventBus eventBus) {
+        BlockRegistry.register(eventBus);
+        BlockEntityRegistry.register(eventBus);
         ItemRegistry.register(eventBus);
         CreativeTabs.register(eventBus);
         LootModifiers.register(eventBus);

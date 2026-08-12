@@ -27,6 +27,7 @@ public class CreativeTabs {
                         output.accept(ItemRegistry.BATTERY.get());
                         output.accept(ItemRegistry.DISPLAY.get());
                         output.accept(ItemRegistry.CONTROL_PAD.get());
+                        output.accept(ItemRegistry.LIGHT_ARCADE.get());
                         output.accept(ItemRegistry.GAME_DISC_FLAPPY_BIRD.get());
                         output.accept(ItemRegistry.GAME_DISC_SLIME.get());
                         output.accept(ItemRegistry.GAME_DISC_BLOCKTRIS.get());
