@@ -185,9 +185,7 @@ public class LightArcadeBlock extends Block implements EntityBlock {
 
         if (stack.getItem() instanceof GameDiscItem) {
             if (!level.isClientSide() && arcade.insertCartridge(stack)) {
-                if (!player.getAbilities().instabuild) {
-                    stack.shrink(1);
-                }
+                stack.shrink(1);
                 level.playSound(null, arcade.getBlockPos(), SoundRegistry.CONFIRM.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
                 arcade.syncToClients();
             }
